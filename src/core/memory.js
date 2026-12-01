@@ -1,6 +1,6 @@
 // Group memory (feature 004): stored messages, rolling summary, notes, memory tools.
 import { optionalPaused } from './resources.js';
-import { env, clip, localParts } from './config.js';
+import { env, clip, fail, localParts } from './config.js';
 import { agentTz, ownerTz } from './owner-clock.js';
 import { usageTag } from './usage.js';
 import {
@@ -170,6 +170,17 @@ export function memoryView(chat) {
     notes: listNotes(chat),
     messageCount: messageCount(chat),
   };
+}
+
+const NOTE_MAX = 500; // a note's length, as the agents' own remember tool keeps it
+/** 100: the owner (panel or admin MCP) adds a note to a chat's memory, as people do in WhatsApp with "remember …". */
+export function addOwnerNote(chat, agentId, text, by) {
+  const t = String(text || '').trim();
+  if (!t) throw fail('Write the note', 400, { field: 'text' });
+  if (t.length > NOTE_MAX) throw fail(`A note is at most ${NOTE_MAX} characters`, 400, { field: 'text' });
+  const id = addNote({ chat, agent: agentId || '', text: t, author: by, role: 'owner' });
+  activity('memory.note.added', { agent: agentId || '', chat, summary: `#${id} by ${by}: ${clip(t, 200)}` });
+  return { id };
 }
 
 export function eraseChatMemory(chat, by = 'panel') {

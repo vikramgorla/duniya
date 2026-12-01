@@ -399,6 +399,12 @@ function messagesView(c, agents, q0 = '', at = 0) {
     h('div', { style: 'text-align:center' }, more), log, h('div', { style: 'text-align:center' }, latest),
     histBtn || c.history ? h('div', { class: 'sblock' }, hist, histBtn) : null);
 }
+/** 100: the owner adds a note the agent keeps here, as people do in WhatsApp with “remember …”. */
+function noteForm(c, box) {
+  const input = h('input', { type: 'text', maxlength: 500, placeholder: 'Lea drives on Thursdays', 'aria-label': 'New note' });
+  const add = () => tryApi(async () => { await api('POST', `/api/chats/${encodeURIComponent(c.id)}/memory/notes`, { text: input.value }); memoryView(c, box); }, 'Note added');
+  return h('form', { class: 'row nowrap', style: 'margin-top:8px', onsubmit: (e) => { e.preventDefault(); add(); } }, input, h('button', { class: 'btn small', type: 'submit' }, 'Add note'));
+}
 /** A chat's *Memory* (072): the running summary and the notes the agent keeps here; rebuild or erase. */
 function memoryView(c, box = h('div', {})) {
   const enc = encodeURIComponent(c.id); const admin = can('admin');
@@ -409,7 +415,8 @@ function memoryView(c, box = h('div', {})) {
     h('div', { class: 'sblock' }, h('h3', {}, `Notes (${m.notes.length})`),
       m.notes.length ? h('ul', { class: 'notes' }, m.notes.map((n) => h('li', { style: 'flex-wrap:nowrap' }, h('span', { style: 'flex:1;min-width:0' }, n.text, h('span', { class: 'small muted', style: 'display:block' }, `${n.author || '?'} (${n.role || 'note'}) · ${time(n.ts)}`)),
         admin ? h('button', { class: 'btn small ghost', type: 'button', 'aria-label': `Delete note: ${n.text.slice(0, 40)}`, onclick: () => tryApi(async () => { await api('DELETE', `/api/notes/${n.id}`); memoryView(c, box); }, 'Note deleted') }, 'Delete') : null)))
-        : h('p', { class: 'small muted' }, 'No notes. People add them in WhatsApp: “remember that …”.')),
+        : h('p', { class: 'small muted' }, 'No notes. People add them in WhatsApp: “remember that …”.'),
+      admin ? noteForm(c, box) : null),
     admin ? h('div', { class: 'row', style: 'margin-top:10px' },
       h('button', { class: 'btn', type: 'button', onclick: () => tryApi(async () => { await api('POST', `/api/chats/${enc}/memory/summarize`); memoryView(c, box); }, 'Summary rebuilt') }, 'Rebuild summary'),
       h('button', { class: 'btn danger', type: 'button', onclick: async () => (await ask({ title: `Erase the memory of “${c.name}”?`, text: 'All stored messages, the running summary and the notes of this chat are deleted. This cannot be undone.', ok: 'Erase memory', danger: true })) && tryApi(async () => { await api('DELETE', `/api/chats/${enc}/memory`); memoryView(c, box); }, 'Memory erased') }, 'Erase memory')) : null));
