@@ -1,5 +1,5 @@
 import makeWASocket, {
-  useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion,
+  useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion,
   normalizeMessageContent, isJidGroup, isPnUser, isLidUser, jidNormalizedUser, Browsers,
   decryptPollVote, BufferJSON, sha256, downloadMediaMessage, proto,
 } from 'baileys';
@@ -50,7 +50,14 @@ const MEDIA_KIND = /^(image|video|audio|sticker|document)Message$/;
 export function createWhatsAppSession({ number = 'main', label = 'Main', authDir = AUTH_DIR, deps = {} } = {}) {
   const makeSocket = deps.makeSocket || makeWASocket;
   const authState = deps.authState || useMultiFileAuthState;
-  const fetchVersion = deps.fetchVersion || fetchLatestBaileysVersion;
+  // 2.65.1: the version comes from WhatsApp's live web client (web.whatsapp.com/sw.js). Baileys' published constant can
+  // lag behind WhatsApp's minimum, and then every connect fails with 405 until Baileys is updated.
+  const liveVersion = deps.liveVersion || fetchLatestWaWebVersion;
+  const publishedVersion = deps.publishedVersion || fetchLatestBaileysVersion;
+  const fetchVersion = deps.fetchVersion || (async () => {
+    const live = await liveVersion({ signal: AbortSignal.timeout(VERSION_WAIT) }).catch(() => null);
+    return live?.isLatest && Array.isArray(live.version) ? live : publishedVersion();
+  });
   const mediaOpts = deps.media || {};
   const storeKey = (jid) => chatKey(number, jid); // the app's chat ids (ids.js)
   const AUTH = authDir;
@@ -122,7 +129,7 @@ export function createWhatsAppSession({ number = 'main', label = 'Main', authDir
       if (connection === 'close') {
         namesDueAt = 0;
         const code = lastDisconnect?.error?.output?.statusCode;
-        const msg = lastDisconnect?.error?.message || String(code || '');
+        const msg = [lastDisconnect?.error?.message, code ? `(${code})` : ''].filter(Boolean).join(' '); // the code tells 405 (version) from 401 (unlinked)
         if (stopping) return;
         if (code === DisconnectReason.loggedOut) {
           rmSync(AUTH, { recursive: true, force: true });
