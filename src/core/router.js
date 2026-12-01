@@ -601,6 +601,13 @@ async function askAgent(channel, msg, ctx, { judged, quiet }) {
   }
 }
 
+const ACK_EMOJI = '👍';
+/** 100: the agent took note and needs no reply: a 👍 on the message where the channel has reactions (else nothing). */
+function acknowledge(channel, msg) {
+  if (!msg.msgId || !capsOf(msg.chat)?.reactions) return;
+  channel.react?.(msg.chat, { msgId: msg.msgId, fromMe: false, participant: msg.senderJid || undefined }, ACK_EMOJI)?.catch?.(recordFailure('The 👍 for a noted answer', { chat: msg.chat }));
+}
+
 /**
  * The agent's answer to a message: { out, share, typingSince }. `out` is '' when nothing goes out ([quiet] / [done],
  * no reply, an error nobody asked about); the reason is recorded.
@@ -611,7 +618,8 @@ async function modelAnswer(channel, msg, o) {
   const typingSince = judged ? null : readWhenDue(channel, msg).then(async () => { await channel.typing?.(msg.chat); return Date.now(); });
   const ctx = await turnContext(channel, msg, o);
   let out = await askAgent(channel, msg, ctx, o);
-  const verdict = verdictOf(out); // [quiet] / [done] are never sent (087: also after it corrected itself with an edit)
+  const verdict = verdictOf(out); // [quiet] / [done] / [ack] are never sent (087: also after it corrected itself with an edit)
+  if (verdict === 'ack') { acknowledge(channel, msg); quiet('acknowledged', agent.id); return { out: '', share: null, typingSince }; }
   if (verdict) {
     if (verdict === 'done') closeFollowups(msg.chat);
     quiet('not_for_me', agent.id);

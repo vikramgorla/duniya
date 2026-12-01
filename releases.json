@@ -1,6 +1,46 @@
 {
   "$comment": "Release notes the app reads (045, 065). Every version has an entry: a one-line title, and changes = short owner-facing bullets { \"type\": \"new\" | \"improved\" | \"fixed\" | \"removed\", \"text\": \"…\" } (CI fails without them). breaking: true = the update cannot be applied without the owner's decision (automatic updates stop before it; add summary, actions, data, docs). data: migrated | not-migrated | unchanged. Read from the target release with `git show <tag>:releases.json`; the panel lists the entries between the running and the target version. See docs/development.md#release-notes and AGENTS.md (Definition of Done).",
   "versions": {
+    "2.65.1": {
+      "breaking": false,
+      "title": "WhatsApp connects again after WhatsApp's version change",
+      "changes": [
+        {
+          "type": "fixed",
+          "text": "Since 1 December WhatsApp refused the version Duniya connected with, so WhatsApp stayed disconnected. Duniya now asks WhatsApp for the current version at every connect. No need to scan the QR code again."
+        },
+        {
+          "type": "improved",
+          "text": "A WhatsApp connection error now shows its code, so the panel can tell a version problem from an unlinked phone."
+        }
+      ]
+    },
+    "2.65.0": {
+      "breaking": false,
+      "title": "Agents hear answers to their roll calls, and say 👍 instead of replying",
+      "changes": [
+        {
+          "type": "fixed",
+          "text": "Answers to an agent's scheduled post, like a roll call, now reach the agent without its name, also after the server restarted."
+        },
+        {
+          "type": "new",
+          "text": "When an answer needs no reply (\"I'm in\"), the agent reacts 👍 instead of writing."
+        },
+        {
+          "type": "new",
+          "text": "When someone tells an agent what to call them, every agent uses that name from then on."
+        },
+        {
+          "type": "new",
+          "text": "Add your own notes to what an agent remembers about a chat, under Chats → a chat → Memory."
+        },
+        {
+          "type": "fixed",
+          "text": "A security update for a library the tool services use."
+        }
+      ]
+    },
     "2.64.0": {
       "breaking": false,
       "title": "New servers install app updates by themselves",

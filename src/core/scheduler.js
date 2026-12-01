@@ -10,6 +10,7 @@ import { kvGet, kvSet, logMessage } from './db.js';
 import { activity } from './events.js';
 import { runOwnerSchedule, runMorningBrief } from './owner-assistant.js';
 import { upkeepTick } from './upkeep.js';
+import { agentSpoke } from './group-replies.js';
 
 const dayMatches = (days, day) => !days || days === 'daily' || days.split(',').map((d) => d.trim().toLowerCase()).includes(day);
 
@@ -31,6 +32,7 @@ async function post(agent, sched, chat, channel) {
   if (!skip) {
     const sent = await channel.send(chat, reply);
     logMessage({ chat, agent: agent.id, msgId: sent?.msgId || null, sender: 'agent', name: 'Assistant', text: reply, fromAgent: true });
+    if (isGroup(chat)) agentSpoke(chat, agent.id); // 100: answers to a scheduled post (a roll call) are its follow-ups
   }
   return { reply, skip };
 }

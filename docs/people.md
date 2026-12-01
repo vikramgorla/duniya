@@ -86,10 +86,14 @@ Each agent's **People** section has **People access** (decided in code, never by
 - **When you write to an agent yourself** (your number linked to the owner assistant, on any app, in any chat), that
   turn sees everyone, like the owner assistant. Other people's turns in the same group stay scoped.
 - **Hidden** people are never shown to an agent.
-- **The sender card:** each turn, the agent gets a few lines about who is writing: name (the one it may use), nickname,
-  households, tags and your latest notes and agent notes. Never message text.
-- **Agent tools** (`people:` rules; participants get *find* and *get* of *Shared* people only): *find person*, *get
-  person* (their card), *add note* (marked as the agent's), *tag person*, *add to list*. A change about anyone other than
+- **The sender card:** each turn, the agent gets a few lines about who is writing: name (the one it may use), the
+  nickname to call them by, households, tags and your latest notes and agent notes. Never message text.
+- **The name people ask for:** when someone tells an agent what to call them ("call me Anna", "je suis Anna, pas
+  Anya"), the agent saves it as their **nickname** and every agent uses it from then on (100). Only for the sender
+  themself; you can change it on their page.
+- **Agent tools** (`people:` rules; participants get *find* and *get* of *Shared* people only, and *call me*): *find
+  person*, *get person* (their card), *call me* (the sender's own nickname), *add note* (marked as the agent's), *tag
+  person*, *add to list*. A change about anyone other than
   the sender waits for an organizer's *confirm XXXX*. Agents can never merge, hide, export or erase.
 - **Agents that can see them** on a person's page lists the agents and why (*In its chats*, *A list shared with it*,
   *Everyone in People*).

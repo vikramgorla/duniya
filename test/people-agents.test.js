@@ -33,12 +33,12 @@ const gita = people.personByPhone('41790000401'); const hari = people.personByPh
 
 test('agents get the people tools (never merge, hide or erase); old contacts: rules are gone', async () => {
   const r = await toolTurn('g1@g.us', ORG, '!panduga', 'people__find_person', { query: 'gita' });
-  assert.deepEqual(r.tools.filter((n) => n.startsWith('people__')).sort(), ['people__add_note', 'people__add_to_list', 'people__find_person', 'people__get_person', 'people__tag_person']);
+  assert.deepEqual(r.tools.filter((n) => n.startsWith('people__')).sort(), ['people__add_note', 'people__add_to_list', 'people__call_me', 'people__find_person', 'people__get_person', 'people__tag_person']);
   assert.ok(!r.tools.some((n) => /contacts__|merge|erase|hide/.test(n)));
   assert.match(r.result, /Gita/, JSON.stringify(r));
   t.script.push([{ type: 'text', text: 'ok' }]);
   await say('g1@g.us', '41790000401', '!panduga hi');
-  assert.deepEqual(t.toolNames(t.claudeReqs.length - 1).filter((n) => n.startsWith('people__')), ['people__find_person', 'people__get_person'], 'participants: find and get');
+  assert.deepEqual(t.toolNames(t.claudeReqs.length - 1).filter((n) => n.startsWith('people__')), ['people__call_me', 'people__find_person', 'people__get_person'], 'participants: find, get and their own name (100)');
   await t.agents.updateAgent('helper', { tools: { organizer: [], participant: [], deny: [] } });
 });
 
@@ -93,7 +93,7 @@ test('the sender card: name, nickname, household, tags and owner/agent notes —
   t.script.push([{ type: 'text', text: 'ok' }]);
   await say('g1@g.us', '41790000401', '!panduga when do we leave?', { name: 'Gita' });
   const turn = t.userTurn(t.claudeReqs.length - 1);
-  assert.match(turn, /About the sender \(from People[^\n]*: Gita \("Gits"\)/);
+  assert.match(turn, /About the sender \(from People[^\n]*: Gita; call them "Gits"/);
   assert.match(turn, /Household: Rao family \(adult\)/);
   assert.match(turn, /Tags: driver/);
   assert.match(turn, /Note \(owner\): Prefers the 9:10 train/);

@@ -6,14 +6,15 @@
 // anyone other than the sender goes to the runner's confirm gate (094: risk from each tool's annotations). Merge, hide and
 // erase are never agent tools.
 import { fail, clip, digits } from './config.js';
-import { addNote, householdsOf, listLists, listPeople, listsOf, personById, personByRef, seenNameOf, setListMember, setTags, tagsOf, tiesOf, timeline } from './people.js';
+import { addNote, updatePerson, householdsOf, listLists, listPeople, listsOf, personById, personByRef, seenNameOf, setListMember, setTags, tagsOf, tiesOf, timeline } from './people.js';
 import { canSee, peopleScope } from './people-access.js';
 import { agentName } from './contacts.js';
 
 /** The name an agent sees (#113: phone contact names only while the owner allows them). */
 const nameFor = (p) => (p.phone ? agentName({ phone: p.phone, fallbackName: seenNameOf(p.id) }) || `+${p.phone}` : p.ownName || seenNameOf(p.id) || 'Someone');
 
-const PEOPLE_DEFAULT_ALLOW = { organizer: ['people:*'], participant: ['people:find_person', 'people:get_person'] };
+// 100: call_me lets anyone set the name agents call them (only their own)
+const PEOPLE_DEFAULT_ALLOW = { organizer: ['people:*'], participant: ['people:find_person', 'people:get_person', 'people:call_me'] };
 /** The people rules of a role: its explicit people: rules, else the defaults. */
 export function peopleRules(agent, role) {
   const allow = agent.tools?.[role] || [];
@@ -21,6 +22,7 @@ export function peopleRules(agent, role) {
   return rules.length ? rules : PEOPLE_DEFAULT_ALLOW[role] || [];
 }
 
+const NICKNAME_MAX = 60; // the People nickname field's length
 const scopeOf = (ctx) => peopleScope(ctx.agent, { owner: !!ctx.ownerTurn });
 /** Organizers (and the owner, on any turn) see everyone in scope; participants only the people the owner shared. */
 const full = (ctx) => ctx.role === 'organizer' || !!ctx.ownerTurn;
@@ -56,6 +58,7 @@ export function applyPeopleAction(action, agent) {
     return `${p.name}'s tags: ${next.join(', ') || '(none)'}.`;
   }
   if (action.op === 'list') { setListMember(action.list, p.id, true); return `${p.name} added to the list.`; }
+  if (action.op === 'nickname') { updatePerson(p.id, { nickname: action.nickname }); return action.nickname ? `Saved: agents call them ${action.nickname}.` : 'Back to their usual name.'; }
   throw fail('Unknown change');
 }
 
@@ -98,6 +101,17 @@ export const peopleTools = [
       const p = visible(person, ctx);
       if (!String(text || '').trim()) throw fail('Write the note');
       return change(p, ctx, { op: 'note', person: p.id, text: String(text).slice(0, 500) }, `note on ${p.name}: "${clip(text, 80)}"`);
+    },
+  },
+  {
+    name: 'call_me', annotations: { readOnlyHint: false, destructiveHint: false },
+    description: 'The sender says what to call them ("call me Anna", "je suis Anna" when you used another name, "not Anya"): save it as their name for every agent. Only for the sender themself; an empty name goes back to their usual name.',
+    input_schema: { type: 'object', properties: { name: { type: 'string', maxLength: NICKNAME_MAX } }, required: ['name'] },
+    roles: ['participant', 'organizer'],
+    async run({ name }, ctx) {
+      const p = ctx.personId ? personById(ctx.personId) : null;
+      if (!p || p.hidden) throw fail('I can only save a name for someone in People');
+      return applyPeopleAction({ op: 'nickname', person: p.id, nickname: String(name || '').trim().slice(0, NICKNAME_MAX) }, ctx.agent);
     },
   },
   {

@@ -149,7 +149,7 @@ export function senderCard(person, scope, name = '') {
   if (!p || p.hidden) return '';
   const notes = st("SELECT by, text FROM person_notes WHERE tenant_id = ? AND person = ? AND kind = 'note' ORDER BY at DESC LIMIT 3").all(TENANT, person);
   const hh = householdsOf(person); const tags = tagsOf(person);
-  return [`About the sender (from People; use it, don't recite it): ${name || p.ownName || 'unnamed'}${p.nickname ? ` ("${p.nickname}")` : ''}`,
+  return [`About the sender (from People; use it, don't recite it): ${name || p.ownName || 'unnamed'}${p.nickname ? `; call them "${p.nickname}"` : ''}`,
     hh.length ? `Household: ${hh.map((h) => `${h.name} (${h.role})`).join(', ')}` : '',
     tags.length ? `Tags: ${tags.join(', ')}` : '',
     ...notes.map((n) => `Note (${n.by}): ${clip(n.text, 160)}`), ...moduleCard(person), prefsLine(person)].filter(Boolean).join('\n');
