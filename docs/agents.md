@@ -79,12 +79,13 @@ Admin MCP: `test_agent`.
 
 | Choice | What the agent does |
 |---|---|
-| **When woken + follow-ups** (default) | Answers when woken. After it speaks, it reads the next messages and answers or acts on the ones meant for it (e.g. "For now assign it to Chary"); it stays quiet otherwise and stops reading once the group moves to another topic (at most 15 messages or 30 minutes after it last spoke). |
+| **When woken + follow-ups** (default) | Answers when woken. After it speaks, it reads the next messages and answers or acts on the ones meant for it (e.g. "For now assign it to Chary"); it stays quiet otherwise and stops reading once the group moves to another topic (at most 15 messages or 30 minutes after it last spoke). A scheduled post counts as speaking, so answers to a roll call reach it; a restart (a nightly update) keeps this. |
 | **Only when woken** | Wake word, @mention, reply to it or direct message only. |
 | **Whenever needed** | Reads every message of its groups and answers the ones meant for it, no wake word needed. Each message is a model call, so it costs more in busy groups. |
 
-Messages it read and left alone show in *Why quiet* as **not for it**. Admin MCP: `update_agent` with `groupReplies`
-(`followups`, `wake`, `auto`).
+Messages it read and left alone show in *Why quiet* as **not for it**. An answer that only confirms what it asked ("I'm in",
+"ok") gets a **👍** on the message instead of a reply, shown in *Why quiet* as **noted with 👍** (on apps with
+reactions). Admin MCP: `update_agent` with `groupReplies` (`followups`, `wake`, `auto`).
 
 ### One answer at a time
 

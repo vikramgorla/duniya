@@ -57,7 +57,9 @@ the right in its agent's colour, with the agent's avatar and name (a link to the
   here by itself. Admin MCP: `delete_chat_message`.
 
 **Chats → a chat → Memory**: the running summary (when it was updated, from how many messages), the notes people asked
-the agent to keep (**Delete** per note), **Rebuild summary** and **Erase memory** (asks first; it cannot be undone).
+the agent to keep (**Delete** per note), **Add note** for facts you want the agent to keep yourself ("Lea drives on
+Thursdays", up to 500 characters), **Rebuild summary** and **Erase memory** (asks first; it cannot be undone).
+Admin MCP: `get_chat_memory`, `add_chat_note`, `delete_note` (asks for confirmation).
 An agent's *Memory* section links to the memory of each of its chats.
 
 **Chats → a chat → Activity** opens Activity for that chat only (**✕ All chats** shows everything again).

@@ -10,7 +10,7 @@ import { isChatAlias, listDirectChats } from '../../core/direct-chats.js';
 import { activity } from '../../core/events.js';
 import { historyLoadCount, historyStatus, loadChatHistory } from '../../core/history-load.js';
 import { memberTag, personView, tagsInChat } from '../../core/member-tags.js';
-import { eraseChatMemory, forgetChanged, maybeSummarize, memoryView } from '../../core/memory.js';
+import { addOwnerNote, eraseChatMemory, forgetChanged, maybeSummarize, memoryView } from '../../core/memory.js';
 import { ratingsOf } from '../../core/review.js';
 import { judgedOf } from '../../core/lessons.js';
 import { visibleChats } from '../../core/owner-assistant.js';
@@ -237,6 +237,10 @@ export function chatRoutes(route, { channel } = {}) {
     const chat = decodeURIComponent(params.chat);
     const summary = await maybeSummarize(chat, agentForChat(chat), { force: true });
     return { summary: summary ?? memoryView(chat).summary };
+  });
+  route('POST', '/api/chats/:chat/memory/notes', async ({ params, body, user }) => { // 100: the owner's own note
+    const chat = decodeURIComponent(params.chat);
+    return addOwnerNote(chat, agentForChat(chat)?.id, body?.text, user.username);
   });
   route('DELETE', '/api/chats/:chat/memory', async ({ params, user }) => { eraseChatMemory(decodeURIComponent(params.chat), user.username); return { ok: true }; });
 }
