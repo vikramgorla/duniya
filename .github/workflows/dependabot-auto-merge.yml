@@ -1,0 +1,38 @@
+name: Dependabot auto-merge
+
+# Dependency pull requests merge by themselves once the required checks pass (the ruleset still requires them all):
+# patch and minor updates, the grouped development tools and the grouped GitHub Actions. A major update of a runtime
+# library waits for a person, with a comment saying why. Squash with an explicit message, so no trailers from the
+# branch commits are appended (AGENTS.md). Nothing from the pull request is checked out or run here.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      - name: Merge by itself when the checks pass
+        if: steps.meta.outputs.update-type != 'version-update:semver-major' || steps.meta.outputs.dependency-type == 'direct:development' || steps.meta.outputs.package-ecosystem == 'github_actions'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash --subject "$TITLE (#$PR)" \
+            --body "Dependency update by Dependabot, merged after all required checks passed."
+      - name: A major runtime update waits for a person
+        if: steps.meta.outputs.update-type == 'version-update:semver-major' && steps.meta.outputs.dependency-type != 'direct:development' && steps.meta.outputs.package-ecosystem != 'github_actions' && github.event.action == 'opened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" \
+            --body "Major update of a runtime library, so not merged by itself. Read its changelog, run the app against it, then merge."
