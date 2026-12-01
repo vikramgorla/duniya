@@ -20,6 +20,10 @@
         {
           "type": "new",
           "text": "Add your own notes to what an agent remembers about a chat, under Chats → a chat → Memory."
+        },
+        {
+          "type": "fixed",
+          "text": "A security update for a library the tool services use."
         }
       ]
     },
