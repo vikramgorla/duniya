@@ -31,6 +31,10 @@ A linked device keeps working while the phone is off, but WhatsApp logs it out a
 phone online, or when someone removes it on the phone. **Settings → Channels → WhatsApp** then shows the number as not
 connected with a new QR code: scan it again (or **New QR code**). Chats, agents and memory stay. Keep the phone online when you switch a group on, so its recent messages load.
 
+**Reconnecting with "Connection Failure (405)"**, no QR code: WhatsApp refused the client version, not your link. Duniya
+asks WhatsApp for its current version at every connect (2.65.1) and keeps retrying, so it comes back by itself; update
+Duniya if it is older. "(401)" means the phone removed the link: scan a new QR code.
+
 ## 4. The model key is "invalid" or answers stop
 
 - Copy the **whole** key again (no spaces); OpenRouter keys start with `sk-or-`, Claude with `sk-ant-`, OpenAI with
