@@ -32,7 +32,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "baileys": "7.0.0-rc14",
+    "baileys": "7.0.0",
     "pino": "^10.4.0",
     "qrcode": "^1.5.4"
   },
