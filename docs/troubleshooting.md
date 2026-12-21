@@ -33,7 +33,8 @@ connected with a new QR code: scan it again (or **New QR code**). Chats, agents 
 
 **Reconnecting with "Connection Failure (405)"**, no QR code: WhatsApp refused the client version, not your link. Duniya
 asks WhatsApp for its current version at every connect (2.65.1) and keeps retrying, so it comes back by itself; update
-Duniya if it is older. "(401)" means the phone removed the link: scan a new QR code.
+Duniya if it is older. To hear about it without opening the panel, turn on
+[notifications on your phone](owner-assistant.md#notifications-on-your-phone). "(401)" means the phone removed the link: scan a new QR code.
 
 **"Stream Errored (ack) (500)" about every 50 minutes**: a fault in the WhatsApp library, fixed in 2.65.2; update Duniya.
 Activity shows a dropped connection only when it lasts longer than a minute: shorter ones heal by themselves and

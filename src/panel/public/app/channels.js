@@ -101,7 +101,7 @@ function botCard(c, st) {
     field('Direct messages to the bot go to', dmSel));
 }
 
-const pillFor = (x) => h('span', { class: `pill ${x.status === 'open' ? 'ok' : ['qr', 'reconnecting', 'starting'].includes(x.status) ? 'warn' : 'bad'}` }, x.status === 'open' ? 'connected' : x.status === 'qr' ? 'waiting for scan' : x.status.replace('_', ' '));
+const pillFor = (x) => h('span', { class: `pill ${x.status === 'open' ? 'ok' : ['qr', 'reconnecting', 'starting'].includes(x.status) ? 'warn' : 'bad'}` }, x.status === 'open' ? 'connected' : x.status === 'qr' ? (x.unlinked ? 'unlinked: scan again' : 'waiting for scan') : x.status.replace('_', ' '));
 function numberBlock(n, st) {
   const body = { number: n.id };
   const linked = n.status === 'open';

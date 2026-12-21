@@ -26,6 +26,7 @@ import { ownerAssistantRoutes } from './routes/owner-assistant.js';
 import { ownerAlertRoutes } from './routes/owner-alerts.js';
 import { directChatRoutes } from './routes/direct-chats.js';
 import { mediaRoutes } from './routes/media.js';
+import { pushRoutes } from './routes/push.js';
 import { paceRoutes } from './routes/pace.js';
 import { moduleRoutes } from './routes/modules.js';
 import { lessonRoutes } from './routes/lessons.js';
@@ -146,6 +147,7 @@ export function startPanel({ channel, extend = [] }) {
   directChatRoutes(route, { channel }); // prepared direct chats + intro (049)
   mediaRoutes(route); // photos & voice (043)
   paceRoutes(route); // sending pace (080)
+  pushRoutes(route); // notifications on the owner's devices (102)
   moduleRoutes(route); // modules, events, orders (081)
 
   // Other features (providers, backups, updates) add their routes with the same role gates.
