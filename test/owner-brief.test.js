@@ -145,3 +145,14 @@ test('catch-up: since the owner last wrote in the group, summarised with links t
   const { TOOLS } = await import('../src/panel/admin-tools.js');
   for (const n of ['get_morning_brief', 'set_morning_brief', 'list_suggested_steps', 'approve_suggested_step', 'dismiss_suggested_step', 'catch_up_chat']) assert.ok(TOOLS.find((x) => x.name === n), n);
 });
+
+test('104 suggestions only the owner can carry out: after three days, gone once done, never in the brief text', async () => {
+  const { refreshSuggestions } = await import('../src/core/brief.js');
+  await import('../src/core/setup-advice.js');
+  const keys = async (now) => (await refreshSuggestions(now)).map((s) => s.key).filter((k) => k.startsWith('advice:')).sort();
+  assert.deepEqual(await keys(Date.now()), [], 'a new server');
+  const later = Date.now() + 4 * 86400000;
+  assert.deepEqual(await keys(later), ['advice:backup-copy', 'advice:notifications']);
+  t.store.updateSettings({ backup: { ...(t.store.getSetting('backup', {}) || {}), github: { enabled: true, owner: 'o', repo: 'r' } } });
+  assert.deepEqual(await keys(later), ['advice:notifications']);
+});

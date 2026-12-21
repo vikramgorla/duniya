@@ -18,7 +18,7 @@ import { activity } from './events.js';
 import { getSetting, updateSettings, TENANT } from './store.js';
 import { ownerDay, ownerNow } from './owner-clock.js';
 import { moduleRows, need } from '../modules/index.js';
-import { updateStatus } from './updates.js';
+import { getUpdateSettings, installKind, updateStatus } from './updates.js';
 import { paceSettings } from './pace.js';
 import { chatLabels } from './chat-names.js';
 import { personInfo } from './contacts.js';
@@ -27,6 +27,7 @@ import { personRow } from './people.js';
 export const BRIEF_SECTIONS = ['payments', 'questions', 'commitments', 'birthdays', 'stuck', 'people'];
 const DEFAULTS = { enabled: true, at: '08:00', sections: BRIEF_SECTIONS };
 const DAY = 86400000;
+const CHATS_READ = 50; const QUESTIONS_SHOWN = 8;
 
 /** Settings → Owner assistant → Morning brief: { enabled, at: 'HH:MM', sections }. */
 export function briefSettings() {
@@ -70,57 +71,71 @@ const ownerNames = () => {
   return { names: [...names].filter((n) => n.length >= 3), phones: db.prepare("SELECT phone FROM owner_links WHERE tenant_id = ? AND status = 'linked'").all(TENANT).map((r) => r.phone) };
 };
 
+/** Open orders due within three days, per event; null when there are none. */
+async function paymentsDue(now) {
+  if (!on('orders')) return null;
+  const ord = await need('orders');
+  const soon = ownerDay(now + 3 * DAY); const today = ownerDay(now);
+  const byEvent = Map.groupBy(ord.listOrders({ status: 'open' }).filter((o) => o.due && o.due <= soon), (o) => o.event || '');
+  if (!byEvent.size) return null;
+  return [...byEvent].map(([event, list]) => ({ event, name: list[0].eventName || '', currency: list[0].currency, list,
+    overdue: list.filter((o) => o.due < today).length, left: list.reduce((sum, o) => sum + o.left, 0),
+    due: list.map((o) => o.due).sort()[0], who: list.slice(0, 5).map((o) => o.who) }));
+}
+
+/** Questions of the last day that name the owner, in chats the assistant may read, with nothing from the owner after them. */
+function openQuestions(now, chats) {
+  const me = ownerNames();
+  if (!me.names.length) return [];
+  const namesOwner = new RegExp(`(^|[^\\p{L}])(${me.names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})($|[^\\p{L}])`, 'iu');
+  const read = chats.slice(0, CHATS_READ);
+  const names = chatLabels(read);
+  const asked = db.prepare("SELECT id, sender, sender_jid, name, text, ts FROM messages WHERE chat = ? AND ts >= ? AND from_agent = 0 AND text LIKE '%?%' ORDER BY id DESC LIMIT 100");
+  const ownerLast = db.prepare(`SELECT MAX(ts) AS ts FROM messages WHERE chat = ? AND ts >= ? AND sender IN (${me.phones.map(() => '?').join(',')})`);
+  return read.flatMap((chat) => {
+    const answeredUntil = ownerLast.get(chat, now - DAY, ...me.phones).ts || 0;
+    return asked.all(chat, now - DAY).filter((m) => m.ts > answeredUntil && !me.phones.includes(m.sender) && namesOwner.test(m.text))
+      .map((m) => ({ chat, chatName: names.get(chat) || 'a chat', id: m.id, from: personInfo({ phone: m.sender, jid: m.sender_jid, fallbackName: m.name }).label, text: clip(m.text, 160) }));
+  }).slice(0, QUESTIONS_SHOWN);
+}
+
+/** Birthdays today and tomorrow, where the owner lives. */
+function birthdaysSoon(now) {
+  const [today, tomorrow] = [ownerDay(now).slice(5), ownerDay(now + DAY).slice(5)];
+  return db.prepare("SELECT id, name, birthday FROM people WHERE tenant_id = ? AND birthday <> '' AND substr(birthday, -5) IN (?, ?) AND hidden = 0 LIMIT 20").all(TENANT, today, tomorrow)
+    .map((p) => ({ id: p.id, name: personRow(p.id)?.name || p.name, when: p.birthday.slice(-5) === today ? 'today' : 'tomorrow' }));
+}
+
+/** An update that needs the owner: a breaking one, or any when updates do not install by themselves (104). */
+function waitingUpdate() {
+  const up = updateStatus();
+  if (!up?.available || (!up.breaking && getUpdateSettings().mode === 'auto' && installKind() === 'systemd')) return [];
+  return [{ kind: 'update', version: up.latest, text: up.breaking ? `update ${up.latest} needs your decision` : `update ${up.latest} is ready`, href: '#settings/updates' }];
+}
+
+/** What does not go on without a look: answers that failed, changes waiting for a code, an update, paused sends. */
+function stuckThings(now) {
+  const errors = db.prepare("SELECT COUNT(*) AS n FROM activity WHERE ts >= ? AND type = 'error' AND summary LIKE 'Model error%'").get(now - DAY).n;
+  const waiting = listPending().length;
+  const paused = on('sending') ? db.prepare("SELECT id, title, status, reason FROM snd_runs WHERE tenant_id = ? AND status = 'paused' ORDER BY rowid DESC LIMIT 5").all(TENANT) : [];
+  return [
+    ...(errors ? [{ kind: 'model', text: `${plural(errors, 'answer')} failed on a model error`, href: '#models' }] : []),
+    ...(waiting ? [{ kind: 'pending', text: `${plural(waiting, 'change')} waiting for a confirm code`, href: '#pending' }] : []),
+    ...waitingUpdate(),
+    ...paused.map((r) => ({ kind: 'paused', run: r.id, text: `“${clip(r.title, 60)}” is paused${r.reason ? ` (${clip(r.reason, 80)})` : ''}`, href: `#people/sending/${r.id}` })),
+  ];
+}
+
+/** People first seen in the last day in chats that are on (they wrote, or joined a group). */
+const newPeople = (now) => db.prepare("SELECT id FROM people WHERE tenant_id = ? AND created_at >= ? AND source <> 'phone' AND hidden = 0 ORDER BY created_at DESC LIMIT 20").all(TENANT, now - DAY)
+  .map((p) => ({ id: p.id, name: personRow(p.id)?.name || 'someone' }));
+
 /**
  * Everything the brief could say, by section: { payments, questions, birthdays, stuck, people, extra: { id: { lines } } }.
  * `chats`: the chats the owner assistant may read (on, not private to members).
  */
 export async function briefData(now = Date.now(), chats = []) {
-  const out = { payments: null, questions: [], birthdays: [], stuck: [], people: [], extra: {} };
-  if (on('orders')) {
-    const ord = await need('orders');
-    const soon = ownerDay(now + 3 * DAY); const today = ownerDay(now);
-    const open = ord.listOrders({ status: 'open' }).filter((o) => o.due && o.due <= soon);
-    if (open.length) {
-      const byEvent = new Map();
-      for (const o of open) { const k = o.event || ''; if (!byEvent.has(k)) byEvent.set(k, { event: o.event || '', name: o.eventName || '', currency: o.currency, list: [] }); byEvent.get(k).list.push(o); }
-      out.payments = [...byEvent.values()].map((g) => ({ ...g, overdue: g.list.filter((o) => o.due < today).length, left: g.list.reduce((a, o) => a + o.left, 0),
-        due: g.list.map((o) => o.due).sort()[0], who: g.list.slice(0, 5).map((o) => o.who) }));
-    }
-  }
-  // questions to the owner nobody answered: last 24 h in chats the assistant may read, naming the owner, with a "?", and
-  // no message from the owner in that chat after it
-  const me = ownerNames();
-  if (me.names.length) {
-    const re = new RegExp(`(^|[^\\p{L}])(${me.names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})($|[^\\p{L}])`, 'iu');
-    const names = chatLabels(chats.slice(0, 50));
-    for (const chat of chats.slice(0, 50)) {
-      const rows = db.prepare("SELECT id, sender, sender_jid, name, text, ts FROM messages WHERE chat = ? AND ts >= ? AND from_agent = 0 AND text LIKE '%?%' ORDER BY id DESC LIMIT 100").all(chat, now - DAY);
-      const ownerLast = me.phones.length ? db.prepare(`SELECT MAX(ts) AS ts FROM messages WHERE chat = ? AND ts >= ? AND sender IN (${me.phones.map(() => '?').join(',')})`).get(chat, now - DAY, ...me.phones).ts || 0 : 0;
-      for (const m of rows) {
-        if (m.ts <= ownerLast || me.phones.includes(m.sender) || !re.test(m.text)) continue;
-        out.questions.push({ chat, chatName: names.get(chat) || 'a chat', id: m.id, from: personInfo({ phone: m.sender, jid: m.sender_jid, fallbackName: m.name }).label, text: clip(m.text, 160) });
-      }
-    }
-    out.questions = out.questions.slice(0, 8);
-  }
-  const keys = [ownerDay(now).slice(5), ownerDay(now + DAY).slice(5)]; // today and tomorrow where the owner lives
-  out.birthdays = db.prepare("SELECT id, name, birthday FROM people WHERE tenant_id = ? AND birthday <> '' AND substr(birthday, -5) IN (?, ?) AND hidden = 0 LIMIT 20").all(TENANT, ...keys)
-    .map((p) => ({ id: p.id, name: personRow(p.id)?.name || p.name, when: p.birthday.slice(-5) === keys[0] ? 'today' : 'tomorrow' }));
-  // stuck things
-  const errors = db.prepare("SELECT COUNT(*) AS n FROM activity WHERE ts >= ? AND type = 'error' AND summary LIKE 'Model error%'").get(now - DAY).n;
-  if (errors) out.stuck.push({ kind: 'model', text: `${plural(errors, 'answer')} failed on a model error`, href: '#models' });
-  const pend = listPending().length;
-  if (pend) out.stuck.push({ kind: 'pending', text: `${plural(pend, 'change')} waiting for a confirm code`, href: '#pending' });
-  const up = updateStatus();
-  if (up?.available) out.stuck.push({ kind: 'update', version: up.latest, text: up.breaking ? `update ${up.latest} needs your decision` : `update ${up.latest} is ready`, href: '#settings/updates' });
-  if (on('sending')) {
-    for (const r of db.prepare("SELECT id, title, status, reason FROM snd_runs WHERE tenant_id = ? AND status = 'paused' ORDER BY rowid DESC LIMIT 5").all(TENANT)) {
-      out.stuck.push({ kind: 'paused', run: r.id, text: `“${clip(r.title, 60)}” is paused${r.reason ? ` (${clip(r.reason, 80)})` : ''}`, href: `#people/sending/${r.id}` });
-    }
-  }
-  // new people in chats that are on (they wrote, or joined a group)
-  out.people = db.prepare("SELECT id FROM people WHERE tenant_id = ? AND created_at >= ? AND source <> 'phone' AND hidden = 0 ORDER BY created_at DESC LIMIT 20").all(TENANT, now - DAY)
-    .map((p) => ({ id: p.id, name: personRow(p.id)?.name || 'someone' }));
+  const out = { payments: await paymentsDue(now), questions: openQuestions(now, chats), birthdays: birthdaysSoon(now), stuck: stuckThings(now), people: newPeople(now), extra: {} };
   for (const [id, fn] of extra) { try { out.extra[id] = await fn(now); } catch (e) { activity('error', { summary: `Morning brief: ${id} failed: ${e.message}` }); } }
   return out;
 }
