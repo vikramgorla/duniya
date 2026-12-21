@@ -1,6 +1,20 @@
 {
   "$comment": "Release notes the app reads (045, 065). Every version has an entry: a one-line title, and changes = short owner-facing bullets { \"type\": \"new\" | \"improved\" | \"fixed\" | \"removed\", \"text\": \"…\" } (CI fails without them). breaking: true = the update cannot be applied without the owner's decision (automatic updates stop before it; add summary, actions, data, docs). data: migrated | not-migrated | unchanged. Read from the target release with `git show <tag>:releases.json`; the panel lists the entries between the running and the target version. See docs/development.md#release-notes and AGENTS.md (Definition of Done).",
   "versions": {
+    "2.68.0": {
+      "breaking": false,
+      "title": "Duniya says what only you can fix",
+      "changes": [
+        {
+          "type": "new",
+          "text": "Overview suggests what would make your server safer and only you can do: a backup copy somewhere else, notifications on your phone, renewing an old maintenance helper. Dismiss what you do not want."
+        },
+        {
+          "type": "improved",
+          "text": "The morning brief mentions an update only when it needs you."
+        }
+      ]
+    },
     "2.67.0": {
       "breaking": false,
       "title": "Answers that read like chat",

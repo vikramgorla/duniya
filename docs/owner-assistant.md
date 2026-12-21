@@ -184,7 +184,9 @@ daily limits, and every agent that has no time zone of its own. An agent for peo
 ## Suggested next steps
 
 From the same data the server suggests steps: *2 people have not paid for Sankranti (due Friday) — send reminders?*, *a
-paused send — resume it?*, *update 2.51.0 is ready — install it?*. Nothing is ever sent or changed until you approve:
+paused send — resume it?*, *update 2.51.0 is ready — install it?* (only
+when updates do not install by themselves). After the first three days also what only you can do for the server: keep a
+backup copy elsewhere, turn on notifications, renew an old maintenance helper. Nothing is ever sent or changed until you approve:
 
 - **In the brief:** each step ends with `reply *confirm ABCD*`: the usual confirm gate; reminders go out through Lists
   and sending (consent, a person's pace, stop words).
