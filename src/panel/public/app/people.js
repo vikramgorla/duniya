@@ -63,7 +63,7 @@ export async function renderPeople() {
   const page = (offset) => api('GET', `/api/people?q=${enc(query)}&${k ? `${k}=${enc(v)}&` : ''}limit=${PAGE}&offset=${offset}`);
   let sumErr = null;
   const [list, sum] = await Promise.all([page(0), api('GET', '/api/people/summary').catch((e) => { sumErr = e; return null; })]);
-  const search = h('input', { type: 'search', placeholder: 'Search people', 'aria-label': 'Search people by name, number, tag or note', title: 'Name, number, tag or note', value: query });
+  const search = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search people by name, number, tag or note', title: 'Name, number, tag or note', value: query });
   let timer; search.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { query = search.value; renderPeople().then(() => { const i = $('#main input[type=search]'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }); }, 250); };
   const opt = (value, label) => h('option', { value, selected: value === filter }, label);
   const pick = h('select', { 'aria-label': 'Show', onchange: () => { filter = pick.value; renderPeople(); } }, opt('', 'Everyone'),

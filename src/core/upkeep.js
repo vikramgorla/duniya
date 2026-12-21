@@ -33,6 +33,7 @@ import { channelOf } from '../channels/index.js';
 import { drainReads } from './pace.js';
 import { modulesUpkeep } from '../modules/index.js';
 import { commitmentsTick } from './commitments.js';
+import './setup-advice.js'; // 104: registers its suggestions
 import { prefsTick } from './person-insights.js';
 import { namesTick } from './chat-names.js';
 import { adoptKnownTwin } from './direct-chats.js';

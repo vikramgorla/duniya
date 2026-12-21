@@ -30,9 +30,6 @@
  "src/core/ai-builder.js": {
   "complexity": 1
  },
- "src/core/brief.js": {
-  "complexity": 1
- },
  "src/core/direct-chats.js": {
   "complexity": 1
  },
