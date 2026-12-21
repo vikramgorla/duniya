@@ -10,7 +10,7 @@ import { capsOf, isGroup } from '../channels/index.js';
 import { getSetting } from './store.js';
 import { listAgents as allAgents, getAgent, agentForChat, roleIn, isBuiltin } from './agents.js';
 import { runAgent, handleConfirmCommand } from './runner.js';
-import { lastAgentMessage, logMessage, messageByMsgId, deleteMessageByMsgId, saveReaction, savePollVote, pollTally, setMessageText, editStoredMessage, agentAnsweredAfter } from './db.js';
+import { lastAgentMessage, logMessage, messageByMsgId, deleteStoredMessage, saveReaction, savePollVote, pollTally, setMessageText, editStoredMessage, agentAnsweredAfter } from './db.js';
 import { activity, recordFailure } from './events.js';
 import { maybeSummarize, forgetChanged } from './memory.js';
 import { setChatChannel } from './chat-tools.js';
@@ -196,8 +196,10 @@ const whoOf = (msg) => personInfo({ phone: msg.phone, jid: msg.senderJid, fallba
 const voterOf = (msg) => msg.phone || msg.senderJid || 'someone';
 // #178: deleted for everyone in WhatsApp → gone from Duniya's stored messages too
 function recordDeleted(msg, agent) {
-  if (!deleteMessageByMsgId(msg.chat, msg.target)) return;
-  forgetChanged(msg.chat);
+  const stored = messageByMsgId(msg.chat, msg.target);
+  if (!stored) return;
+  deleteStoredMessage(msg.chat, stored.id);
+  forgetChanged(msg.chat, stored.id);
   activity('memory.history', { agent: agent?.id || '', chat: msg.chat, summary: 'A message deleted in WhatsApp was removed from the stored messages' });
 }
 /** A reaction is kept when it is on an agent's message or in a group bound to an enabled agent. */
@@ -458,7 +460,7 @@ async function serialTurn(channel, msg, opts) {
 async function onEdited(channel, msg) {
   const before = editStoredMessage(msg.chat, msg.target, msg.text, 'sender');
   if (!before || before.from_agent) return;
-  forgetChanged(msg.chat);
+  forgetChanged(msg.chat, before.id);
   const agent = msg.isGroup ? agentForChat(msg.chat) : agentForChat(msg.chat) || (before.agent ? getAgent(before.agent) : null);
   activity('memory.history', { agent: agent?.id || '', chat: msg.chat, summary: `${whoOf(msg)} edited a message; the stored copy was updated` });
   if (!agent?.enabled || getSetting('paused', false)) return;

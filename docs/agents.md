@@ -79,7 +79,7 @@ Admin MCP: `test_agent`.
 
 | Choice | What the agent does |
 |---|---|
-| **When woken + follow-ups** (default) | Answers when woken. After it speaks, it reads the next messages and answers or acts on the ones meant for it (e.g. "For now assign it to Chary"); it stays quiet otherwise and stops reading once the group moves to another topic (at most 15 messages or 30 minutes after it last spoke). A scheduled post counts as speaking, so answers to a roll call reach it; a restart (a nightly update) keeps this. |
+| **When woken + follow-ups** (default) | Answers when woken. After it speaks, it reads the next messages and answers or acts on the ones meant for it (e.g. "For now assign it to Chary"); it stays quiet otherwise and stops reading once the group moves to another topic (at most 15 messages or 30 minutes after it last spoke). A scheduled post counts as speaking, so answers to a roll call reach it; a restart (a nightly update) keeps this. A message that @mentions somebody else is not read as a follow-up |
 | **Only when woken** | Wake word, @mention, reply to it or direct message only. |
 | **Whenever needed** | Reads every message of its groups and answers the ones meant for it, no wake word needed. Each message is a model call, so it costs more in busy groups. |
 

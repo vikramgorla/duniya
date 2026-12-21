@@ -37,6 +37,16 @@ test('follow-ups: after the agent speaks, a reply without the wake word reaches 
   assert.equal((await say('silku thanks', 'You are welcome!')).reply, 'You are welcome!', 'the wake word still works');
 });
 
+test('103 a message that @mentions somebody else is not a follow-up; one that also mentions the agent is for it', async () => {
+  await say('silku who drives tomorrow?', 'Who can drive?');
+  const reqs = t.claudeReqs.length;
+  await t.route(t.msg({ chat: G, text: '@41790000009 - 8.20?', mentionsOthers: true }));
+  assert.equal(t.claudeReqs.length, reqs, 'no model call');
+  t.script.push([{ type: 'text', text: 'Noted.' }]);
+  await t.route(t.msg({ chat: G, text: '@41790000009 and you?', mentioned: true, mentionsOthers: true }));
+  assert.equal(t.claudeReqs.length, reqs + 1);
+});
+
 test('wake only: no follow-ups; auto: every message is judged', async () => {
   await t.api(owner, 'PUT', '/api/agents/silku', { groupReplies: 'wake' });
   await say('silku hi', 'Hi!');

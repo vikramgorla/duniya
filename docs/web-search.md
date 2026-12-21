@@ -7,6 +7,7 @@ built into your AI provider. Nothing to install or configure.**
 with an agent: the agent's page → **Tools** → **Web search** → a tick per role.
 
 **In 30 seconds**
+- Sources go under the answer, at most two links, not into the sentences.
 - It uses the provider's own web search: **Claude** (Anthropic API key) and **ChatGPT** (sign-in). An agent answering
   with another provider (OpenRouter, Copilot, a compatible endpoint, Claude Code, Codex) simply answers without it.
 - The AI decides when a question needs the web; at most 3 searches per step of an answer.
