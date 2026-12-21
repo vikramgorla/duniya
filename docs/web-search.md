@@ -7,12 +7,11 @@ built into your AI provider. Nothing to install or configure.**
 with an agent: the agent's page → **Tools** → **Web search** → a tick per role.
 
 **In 30 seconds**
-- Sources go under the answer, at most two links, not into the sentences.
 - It uses the provider's own web search: **Claude** (Anthropic API key) and **ChatGPT** (sign-in). An agent answering
   with another provider (OpenRouter, Copilot, a compatible endpoint, Claude Code, Codex) simply answers without it.
 - The AI decides when a question needs the web; at most 3 searches per step of an answer.
-- Answers stay WhatsApp-friendly: links appear as plain addresses, and an answer from the web without a link gets up
-  to two of the pages its search used.
+- Answers stay WhatsApp-friendly: links appear as plain addresses, and the pages an answer comes from go under it (at
+  most two), not into the sentences.
 - **Cost:** Claude's searches have a price per search (the provider's: $10 per 1,000 at the time of writing), shown
   under **Usage → Cost per feature → Web searches**; with ChatGPT they are part of the plan.
 

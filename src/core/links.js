@@ -12,7 +12,7 @@ const siteOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, '
 const isSiteName = (title, url) => title.trim().toLowerCase().replace(/^www\./, '') === siteOf(url);
 
 /** The address without its utm_* tracking; an address that has none stays exactly as written. */
-export function withoutTracking(url) {
+function withoutTracking(url) {
   if (!url.includes('utm_')) return url;
   try {
     const u = new URL(url);
