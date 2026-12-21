@@ -31,11 +31,11 @@ test('a green, up-to-date update merges; one per run; people’s pull requests a
   assert.deepEqual(gh.calls, ['PUT /pulls/2/merge']);
 });
 
-test('a branch behind main is updated and its checks are started again; red or running checks wait', async () => {
+test('a branch behind main is left to Dependabot; red or running checks wait', async () => {
   const gh = fakeGitHub({ pulls: [pull(1, 'Bump the x group'), pull(2, 'Bump y'), pull(3, 'Bump z')],
     checks: { sha1: runs('failure'), sha2: runs(null) }, behind: { sha3: 2 } });
   await run(gh);
-  assert.deepEqual(gh.calls, ['PUT /pulls/3/update-branch', 'POST /actions/workflows/ci.yml/dispatches', 'POST /actions/workflows/codeql.yml/dispatches']);
+  assert.deepEqual(gh.calls, []);
 });
 
 test('a major library update waits for a person and says so once; a refused merge says so too', async () => {

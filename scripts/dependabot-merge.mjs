@@ -1,14 +1,14 @@
 // Merges Dependabot's pull requests by themselves (.github/workflows/dependabot-merge.yml).
 // Patch and minor updates merge once all required checks passed on a branch that is up to date with main; a major update
-// of an npm package waits for a person, with one comment saying why. main accepts only branches that are up to date, so
-// after one merge the next branch is updated here and its checks are started again (GitHub starts no checks by itself
-// for a push made with the workflow's token). One pull request moves per run; the end of its checks starts the next run.
+// of an npm package waits for a person, with one comment saying why. main accepts only branches that are up to date: a
+// branch behind main is left to Dependabot, which refreshes it by itself when the lockfile on main changed (and weekly).
+// It must not be updated here: GitHub does not count checks on a push made with the workflow's token, and Dependabot
+// stops refreshing a branch somebody else pushed to.
 // Usage: GH_TOKEN=… GITHUB_REPOSITORY=owner/name node scripts/dependabot-merge.mjs
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const BOT = 'dependabot[bot]';
-const CHECK_WORKFLOWS = ['ci.yml', 'codeql.yml'];
 const WAITS_MARK = '<!-- dependabot-merge: waits -->';
 const REQUEST_MS = 30 * 1000;
 
@@ -51,11 +51,6 @@ async function sayItWaits(request, number, why) {
   await request('POST', `/issues/${number}/comments`, { body: `${why}\n${WAITS_MARK}` });
 }
 
-async function bringUpToDate(request, pr) {
-  await request('PUT', `/pulls/${pr.number}/update-branch`, { expected_head_sha: pr.head.sha });
-  for (const file of CHECK_WORKFLOWS) await request('POST', `/actions/workflows/${file}/dispatches`, { ref: pr.head.ref });
-}
-
 /** Look at one pull request and do its next step. Returns what happened, in words. */
 async function step(request, pr) {
   if (needsPerson({ title: pr.title, branch: pr.head.ref })) {
@@ -66,14 +61,14 @@ async function step(request, pr) {
   const checks = checksState(runs);
   if (checks !== 'passed') return `checks ${checks}`;
   const { behind_by: behind } = await request('GET', `/compare/main...${pr.head.sha}`);
-  if (behind) { await bringUpToDate(request, pr); return 'updated'; }
+  if (behind) return 'behind main: Dependabot refreshes it';
   await request('PUT', `/pulls/${pr.number}/merge`, {
     merge_method: 'squash', sha: pr.head.sha, commit_title: `${pr.title} (#${pr.number})`, commit_message: 'Dependency update, merged after all required checks passed.',
   });
   return 'merged';
 }
 
-/** One run: pull requests in order until one was merged or updated (the others are then out of date). */
+/** One run: pull requests in order until one was merged (the others are then behind). */
 export async function mergeDependabot(request, log = console.log) {
   const open = (await request('GET', '/pulls?state=open&base=main&sort=created&direction=asc&per_page=50')).filter((pr) => pr.user.login === BOT);
   for (const pr of open) {
@@ -83,7 +78,7 @@ export async function mergeDependabot(request, log = console.log) {
       await sayItWaits(request, pr.number, 'This could not be merged automatically; please merge it by hand (the workflow run "Dependabot merge" says why).');
     }
     log(`#${pr.number} ${pr.title}: ${result}`);
-    if (result === 'merged' || result === 'updated') return;
+    if (result === 'merged') return;
   }
 }
 

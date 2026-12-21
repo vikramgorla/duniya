@@ -16,7 +16,6 @@ permissions:
   pull-requests: write
   issues: write # the comment on a pull request that waits for a person
   checks: read
-  actions: write # starts the checks again on a branch it brought up to date
 
 concurrency:
   group: dependabot-merge
