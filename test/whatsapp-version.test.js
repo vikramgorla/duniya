@@ -26,5 +26,19 @@ test('2.65.1 the live web version wins; the published one is the fallback when t
   assert.deepEqual(await connectWith({ liveVersion: async () => ({ version: [2, 3000, 1056616254], isLatest: true }), publishedVersion: published }), [2, 3000, 1056616254]);
   assert.deepEqual(await connectWith({ liveVersion: async () => { throw new Error('offline'); }, publishedVersion: published }), [2, 3000, 1043857760]);
   assert.deepEqual(await connectWith({ liveVersion: async () => ({ version: [2, 3000, 1], isLatest: false }), publishedVersion: published }), [2, 3000, 1043857760]);
+});
+
+test('101 a drop that heals within a minute leaves no line in Activity; one that lasts is written once, and so is its end', async () => {
+  const { createStatusLog } = await import('../src/channels/whatsapp/status-log.js');
+  const { db } = await import('../src/core/db.js');
+  const note = createStatusLog(' · Test');
+  const lines = () => db.prepare("SELECT summary FROM activity WHERE summary LIKE '% · Test' ORDER BY id").all().map((a) => a.summary.replace(' · Test', ''));
+  note('open', {}, { now: 0 });
+  note('reconnecting', {}, { now: 1000 }); note('open', {}, { now: 4000 });
+  assert.deepEqual(lines(), ['Connected']);
+  note('reconnecting', {}, { now: 10_000 });
+  for (const now of [30_000, 80_000, 140_000]) note('reconnecting', {}, { changed: false, now });
+  note('open', {}, { now: 200_000 });
+  assert.deepEqual(lines(), ['Connected', 'Reconnecting', 'Connected']);
   t.close();
 });

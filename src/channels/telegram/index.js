@@ -27,7 +27,7 @@ import { toEntities, chunks, linkMentions, reactionFor, SOME_REACTIONS, MAX_TEXT
 import { createBotApi } from './api.js';
 import { nameOf, isGroupType, textOf, mediaOf, contentOf } from './inbound.js';
 
-export const TOKEN = 'TELEGRAM_BOT_TOKEN';
+const TOKEN = 'TELEGRAM_BOT_TOKEN';
 const API = 'https://api.telegram.org';
 const POLL_SECONDS = 50;
 const POLL_WAIT = (POLL_SECONDS + 15) * 1000; // ms: a long poll without any answer by then is asked again
