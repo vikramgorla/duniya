@@ -776,7 +776,7 @@ export async function runOwnerSchedule(sched, { date, force = false }) {
   const once = (who) => { const key = `sched:${OWNER_AGENT}:${sched.id}:${who}:${date}`; if (!force && kvGet(key)) return false; kvSet(key, '1'); return true; };
   if (!people.length) {
     if (!weekly || !once('alerts')) return [];
-    const r = await sendOwnerAlert(text, { kind: force ? 'weekly summary (sent now)' : 'weekly summary' });
+    const r = await sendOwnerAlert(text, { kind: force ? 'weekly summary (sent now)' : 'weekly summary', device: false });
     return [{ chat: r.to, reply: r.sent ? text : null }];
   }
   const ch = chatChannel();

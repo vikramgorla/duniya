@@ -292,7 +292,7 @@ function buildCap(x) {
 }
 function buildAlerts(x) {
   const F = { 'alerts.to': h('input', { type: 'tel', inputmode: 'tel', value: x.c.alerts?.to ? `+${x.c.alerts.to}` : '', placeholder: '+41 79 123 45 67', disabled: S.user?.role !== 'owner' }) };
-  return { F, el: field('Alerts go to', F['alerts.to'], S.user?.role === 'owner' ? 'With country code; empty: only in Activity.' : 'Only the owner can change this.'),
+  return { F, el: field('Alerts go to', F['alerts.to'], S.user?.role === 'owner' ? 'With country code. For alerts when WhatsApp is down, also turn on notifications under Settings → Owner assistant.' : 'Only the owner can change this.'),
     value: () => ({ alerts: { to: F['alerts.to'].value } }) };
 }
 function buildAdvanced(x) {

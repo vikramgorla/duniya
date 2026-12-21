@@ -21,7 +21,7 @@ function headline(x) {
   if (down) return `${down.app} ${down.label} needs attention`;
   return x.live ? 'Running, with something to check' : 'No agent is switched on yet';
 }
-const word = (a) => (a.status === 'open' ? 'connected' : a.status === 'qr' ? 'waiting for scan' : a.status.replace('_', ' '));
+const word = (a) => (a.status === 'open' ? 'connected' : a.unlinked ? 'unlinked: scan again' : a.status === 'qr' ? 'waiting for scan' : a.status.replace('_', ' '));
 
 // Every channel's accounts (WhatsApp numbers, a Telegram bot), the agents that are on, what is missing
 function standing(st) {

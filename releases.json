@@ -1,6 +1,20 @@
 {
   "$comment": "Release notes the app reads (045, 065). Every version has an entry: a one-line title, and changes = short owner-facing bullets { \"type\": \"new\" | \"improved\" | \"fixed\" | \"removed\", \"text\": \"…\" } (CI fails without them). breaking: true = the update cannot be applied without the owner's decision (automatic updates stop before it; add summary, actions, data, docs). data: migrated | not-migrated | unchanged. Read from the target release with `git show <tag>:releases.json`; the panel lists the entries between the running and the target version. See docs/development.md#release-notes and AGENTS.md (Definition of Done).",
   "versions": {
+    "2.66.0": {
+      "breaking": false,
+      "title": "Alerts on your phone, also when WhatsApp is down",
+      "changes": [
+        {
+          "type": "new",
+          "text": "Notifications on your phone or computer for every alert, also when WhatsApp is what is down. Turn them on under Settings → Owner assistant → Notifications (on an iPhone, add Duniya to the Home Screen first)."
+        },
+        {
+          "type": "new",
+          "text": "A WhatsApp number that was unlinked on its phone is reported at once, and the panel says it needs a new scan."
+        }
+      ]
+    },
     "2.65.2": {
       "breaking": false,
       "title": "WhatsApp stays connected",
