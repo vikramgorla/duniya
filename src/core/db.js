@@ -327,7 +327,6 @@ export function listMessages(chat, { before = 0, limit = 50, q = '', around = 0 
 
 // ---- WhatsApp reactions and polls (026) ----
 /** #178: a message deleted for everyone in WhatsApp is deleted here too (search index by trigger). */
-export const deleteMessageByMsgId = (chat, msgId) => db.prepare('DELETE FROM messages WHERE chat = ? AND msg_id = ?').run(chat, String(msgId)).changes;
 export const deleteStoredMessage = (chat, id) => db.prepare('DELETE FROM messages WHERE chat = ? AND id = ?').run(chat, id).changes;
 export const messageByMsgId = (chat, msgId) => db.prepare('SELECT * FROM messages WHERE chat = ? AND msg_id = ?').get(chat, String(msgId)) || null;
 /** Latest stored message of a chat sent by the agent (for "edit/delete my last message"). */

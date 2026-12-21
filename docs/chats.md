@@ -53,7 +53,7 @@ the right in its agent's colour, with the agent's avatar and name (a link to the
   original. Messages people edited themselves show *edited* too. Admin MCP: `edit_chat_message` (asks for
   confirmation; `correction: true` sends a correction).
 - **Delete a message:** tap it → **Delete**. It is gone from the stored messages and the agent forgets it (the chat's
-  summary is rebuilt without it). Nothing changes in WhatsApp. A message deleted *for everyone* in WhatsApp is removed
+  summary is rebuilt without it, within a few minutes). Nothing changes in WhatsApp. A message deleted *for everyone* in WhatsApp is removed
   here by itself. Admin MCP: `delete_chat_message`.
 
 **Chats → a chat → Memory**: the running summary (when it was updated, from how many messages), the notes people asked

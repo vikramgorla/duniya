@@ -29,23 +29,15 @@ import { applyPeopleAction } from './people-tools.js';
 import { applyModuleAction } from '../modules/index.js';
 import { sharePlan, sharingNote, takeShareTag, shareAfterReply } from './sharing.js';
 import { withoutMediaClutter } from './credits.js';
+import { chatLinks } from './links.js';
 import { servicesNote, limitStop } from './tool-behaviour.js';
 import { BLOCKED, WAIT_NOTE, appliedNote, autonomyNote, isAgreement, mayChangeWithoutAsking, riskOf } from './autonomy.js';
 
 const MAX_TOOL_ROUNDS = 8;
 const DAY_MS = 24 * 3600 * 1000;
 /** 092: the feature an agent turn's model calls count under on Usage: a test, a scheduled post, a judged group message, or an answer (light / strong). */
-// 2.58: chat apps show links as they are: markdown links become "title (url)"; an answer from the web without a link
-// gets up to two of the pages its search cited
-const MAX_SOURCES = 2;
 /** Every link of a tool result that has a media link in it (the GIF's page and file alike), '' else. */
 const linksWithMedia = (text) => { const t = String(text || ''); return /https?:\/\/\S+\.(mp4|gif|webp)\b/i.test(t) ? t.match(/https?:\/\/[^\s)"'<>\\]+/g) || [] : []; };
-const plainLinks = (text) => text.replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^)\s]+)\)/g, (m, title, url) => (title === url ? url : `${title} (${url})`));
-function withSources(text, sources) {
-  if (!text || !sources.length || /https?:\/\//.test(text)) return text;
-  const urls = [...new Set(sources.map((s) => s.url))].slice(0, MAX_SOURCES);
-  return `${text}\n\n${urls.join('\n')}`;
-}
 const turnFeature = (ctx, smart) => (ctx.source === 'panel' ? 'test' : ctx.source === 'schedule' ? 'scheduled' : ctx.unaddressed ? 'judge' : smart ? `reply-${smart.tier}` : 'reply');
 
 // Test console (#37): chat actions are never carried out from the panel. Read-only ones look at the chat being
@@ -64,6 +56,9 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 // Confirm codes guard risky actions, so they come from a cryptographic source.
 const newCode = () => Array.from({ length: 4 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
+// 103: a group reads on phones, between other messages: a long answer pushes everything else away
+const GROUP_LENGTH = 'In this group keep an answer under about 80 words: the point first, details only when someone asks for them. A list people asked for may be longer.';
+
 function systemPrompt({ agent, role, isGroup, chatName, chat, requester, held, services, sharing }) {
   const app = channelInfo(channelOf(chat))?.label || 'WhatsApp'; // 077: the test console and Ask box read as WhatsApp
   // 077: on a channel without phone numbers, someone who has not linked theirs is a participant until they do
@@ -78,6 +73,7 @@ function systemPrompt({ agent, role, isGroup, chatName, chat, requester, held, s
     autonomyNote(agent, role, { held }), // 093: how sure before changing things (the agent's setting; enforced in code)
     unlinked,
     `Write for ${app}: short plain text, *bold* sparingly, simple "-" lists, no markdown headings or tables.`,
+    isGroup ? GROUP_LENGTH : '',
     servicesNote(agent, services || []), // 094: when to use each tool service (and changes that differ), one line each
     sharingNote(sharing || []), // 094: media results shared on their own (GIFs, stickers)
     faqContext(agent), // 054: the owner's FAQ as small, capped reference context
@@ -366,7 +362,7 @@ async function finishTurn(t) {
   }
   // 094: [share: mood] tags never reach the chat; what is shared (asked for, or a moment's) goes out after the text
   const tag = takeShareTag(reply);
-  reply = withSources(plainLinks(withoutMediaClutter(tag.text, t.mediaLinks)), t.webSources);
+  reply = chatLinks(withoutMediaClutter(tag.text, t.mediaLinks), t.webSources);
   ctx.share = ctx.source === 'panel' ? null : shareAfterReply(ctx, ctx.sharePlan, { reply, hint: tag.hint });
   for (const code of t.codes) {
     reply += `\n\nOrganizer: reply *confirm ${code}* to apply, or *cancel ${code}* (valid ${agent.confirm?.ttlMinutes || 9} min).`;

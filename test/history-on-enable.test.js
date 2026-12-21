@@ -277,14 +277,20 @@ test('#178: after a deletion the chat summary is rebuilt from what is stored (th
   t.chatPrefs.setChatPrefs(K, { enabled: true });
   await t.onHistory(phoneMsgs(K, 3, { prefix: 'k13' }));
   const mem = await import('../src/core/memory.js');
-  t.db.setChatMemory(K, 'They talked about the SECRET plan', 0);
+  t.db.setChatMemory(K, 'They talked about the SECRET plan', Number.MAX_SAFE_INTEGER);
   const [a] = stored(K);
   await t.api(owner, 'DELETE', `/api/chats/${enc(K)}/messages/${a.id}`);
   const n = t.summaryReqs.length;
-  assert.equal(await mem.rebuildStaleSummary(() => null), true);
+  assert.equal(await mem.rebuildStaleSummary(() => null), false, '103: a little later, so several deletions are one rebuild');
+  await t.api(owner, 'DELETE', `/api/chats/${enc(K)}/messages/${stored(K)[0].id}`);
+  assert.equal(await mem.rebuildStaleSummary(() => null, Date.now() + 5 * 60000), true);
   const req = t.summaryReqs.slice(n).map((b) => JSON.stringify(b.messages)).find((x) => /rebuilt after a message was deleted/.test(x));
   assert.ok(req, 'one summary call, marked as a rebuild');
   assert.doesNotMatch(req, /SECRET/, 'rebuilt from scratch, not from the old summary');
   assert.doesNotMatch(t.db.getChatMemory(K).summary, /SECRET/);
   assert.equal(await mem.rebuildStaleSummary(() => null), false, 'nothing else to rebuild');
+  // 103: a message the summary does not cover yet costs no rebuild
+  t.db.setChatMemory(K, 'Older things', stored(K)[0].id - 1);
+  await t.api(owner, 'DELETE', `/api/chats/${enc(K)}/messages/${stored(K)[0].id}`);
+  assert.equal(await mem.rebuildStaleSummary(() => null, Date.now() + 5 * 60000), false);
 });

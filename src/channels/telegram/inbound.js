@@ -54,16 +54,17 @@ function without(text, from, to) {
  * mention of the bot, or a command for it ("/rides@bot" → "/rides"). The rest of the text stays as written.
  */
 function addressOf(m, me) {
-  let text = textOf(m); let mentioned = false;
+  let text = textOf(m); let mentioned = false; let mentionsOthers = false;
   const handle = `@${String(me.username || '').toLowerCase()}`;
   for (const e of [...entitiesOf(m)].sort((a, b) => b.offset - a.offset)) { // from the end: the offsets before a cut stay right
     const end = e.offset + e.length;
     const part = text.slice(e.offset, end).toLowerCase();
-    if (e.type === 'text_mention' && e.user?.id === me.id) mentioned = true;
+    if (e.type === 'text_mention') { if (e.user?.id === me.id) mentioned = true; else mentionsOthers = true; }
     else if (e.type === 'mention' && part === handle) { mentioned = true; text = without(text, e.offset, end); }
+    else if (e.type === 'mention') mentionsOthers = true;
     else if (e.type === 'bot_command' && part.endsWith(handle)) { mentioned = true; text = without(text, end - handle.length, end); }
   }
-  return { text: text.trim(), mentioned };
+  return { text: text.trim(), mentioned, mentionsOthers };
 }
 
 /**
@@ -71,7 +72,7 @@ function addressOf(m, me) {
  * `me`: the bot (getMe).
  */
 export function contentOf(m, me) {
-  const { text, mentioned } = addressOf(m, me);
+  const { text, mentioned, mentionsOthers } = addressOf(m, me);
   const placeholder = describe(m);
   const body = placeholder && !m.text ? placeholder : text;
   if (!String(body).trim()) return null;
@@ -79,6 +80,6 @@ export function contentOf(m, me) {
   return {
     msgId: String(m.message_id), ts: m.date * 1000, kind: 'text', text: body, caption: placeholder ? text : '', media: !!placeholder,
     quoted: quotedMsg ? clip(textOf(quotedMsg) || describe(quotedMsg), 500) : '',
-    mentioned, replyToAgent: quotedMsg?.from?.id === me.id, raw: { message_id: m.message_id },
+    mentioned, mentionsOthers, replyToAgent: quotedMsg?.from?.id === me.id, raw: { message_id: m.message_id },
   };
 }

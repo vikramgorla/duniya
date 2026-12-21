@@ -1,6 +1,28 @@
 {
   "$comment": "Release notes the app reads (045, 065). Every version has an entry: a one-line title, and changes = short owner-facing bullets { \"type\": \"new\" | \"improved\" | \"fixed\" | \"removed\", \"text\": \"…\" } (CI fails without them). breaking: true = the update cannot be applied without the owner's decision (automatic updates stop before it; add summary, actions, data, docs). data: migrated | not-migrated | unchanged. Read from the target release with `git show <tag>:releases.json`; the panel lists the entries between the running and the target version. See docs/development.md#release-notes and AGENTS.md (Definition of Done).",
   "versions": {
+    "2.67.0": {
+      "breaking": false,
+      "title": "Answers that read like chat",
+      "changes": [
+        {
+          "type": "improved",
+          "text": "Answers from the web no longer have source links inside the sentences: at most two pages go under the answer."
+        },
+        {
+          "type": "improved",
+          "text": "In groups agents keep answers short unless someone asks for more."
+        },
+        {
+          "type": "fixed",
+          "text": "A message that @mentions somebody else is no longer taken as one for the agent."
+        },
+        {
+          "type": "improved",
+          "text": "Fewer model calls when messages are edited or deleted."
+        }
+      ]
+    },
     "2.66.0": {
       "breaking": false,
       "title": "Alerts on your phone, also when WhatsApp is down",
