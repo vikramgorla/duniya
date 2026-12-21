@@ -7,7 +7,8 @@
     "deploy/ops/*.mjs",
     "src/core/speech-worker.cjs",
     "src/panel/public/app/main.js",
-    "src/panel/public/page.js"
+    "src/panel/public/page.js",
+    "src/panel/public/sw.js"
   ],
   "project": [
     "src/**/*.{js,cjs}",
