@@ -199,14 +199,15 @@ function ownerAssistantCard(o) {
     h('p', { class: 'small muted' }, o.role === 'viewer' ? 'Your account is read-only: the assistant can look things up for you but not change anything or read messages.' : o.role === 'admin' ? 'As an admin, the assistant can do what you can do in the panel, except owner-only settings.' : 'As an owner, the assistant can do everything you can do here; tools that need keys or passwords stay in the panel.'),
     state, box,
     h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn', onclick: () => openAgent(o.agent) }, 'Character, tools, voice, schedules & alerts →')),
-    o.role !== 'viewer' ? briefSlot() : null,
+    o.role === 'owner' ? lazySlot(() => import('./push.js').then((m) => m.pushBlock())) : null,
+    o.role !== 'viewer' ? lazySlot(() => import('./owner-brief.js').then((m) => m.briefBlock())) : null,
     o.links?.length ? h('details', { style: 'margin-top:10px' }, h('summary', { class: 'small', style: 'cursor:pointer' }, `Linked people (${o.links.length})`),
       h('ul', { class: 'small' }, o.links.map((x) => h('li', {}, `${x.username} · +${x.phone} `, h('button', { class: 'btn small danger', onclick: async () => (await ask({ title: `Unlink ${x.username} (+${x.phone})?`, text: 'The owner assistant stops answering this number.', ok: 'Unlink', danger: true })) && tryApi(async () => { await api('DELETE', `/api/owner-assistant/links/${x.userId}`); reload(); }, 'Unlinked') }, 'Unlink'))))) : null);
 }
-/** 090: the Morning brief block (owner-brief.js, loaded with it). */
-function briefSlot() {
+/** A block with its own module, loaded with it: Notifications (102), Morning brief (090). */
+function lazySlot(load) {
   const slot = h('div', {});
-  import('./owner-brief.js').then((m) => m.briefBlock()).then((el) => slot.replaceChildren(el)).catch(() => {});
+  load().then((el) => slot.replaceChildren(el)).catch(() => {});
   return slot;
 }
 // ---------- Settings → Privacy notice (044) ----------

@@ -8,7 +8,7 @@
 //   - group names a list showed as "Unnamed group": up to 3 asked per tick (chat-names.js)
 //   - retention and health (069): free disk space every tick; old data pruned in bounded batches at most hourly
 //     (retention.js) — also while memory is tight (pruning makes things smaller); a WhatsApp number that keeps
-//     reconnecting for 15 minutes is reported to the owner once
+//     reconnecting for 15 minutes, or that its phone unlinked, is reported to the owner once
 //   - People (078): merge undo records older than 30 days (at most 200 per tick); 079: the members of those groups
 //     become people (identities only), and up to 300 changed phone contacts per tick become people
 //   - read receipts (080): the ones that are due (pace.js; also drained on every incoming message)
@@ -40,9 +40,17 @@ import { adoptKnownTwin } from './direct-chats.js';
 const GROUP_EVERY_MS = 12 * 3600000;
 const DOWN_ALERT_MS = 15 * 60000;
 const downSince = new Map(); // account key -> { since, alerted }
-// An account is down when it should be connected and is not. These are not down: connected, waiting for the owner
-// (a QR scan, a number that was unlinked: the panel says what to do) and stopped on purpose.
+// An account is down when it should be connected and is not. These are not down: connected, waiting for the first QR scan
+// and stopped on purpose. A number the phone unlinked (102) is reported at once: only the owner can link it again.
 const NOT_DOWN = ['open', 'qr', 'logged_out', 'stopped'];
+
+function reportUnlinked(a, now) {
+  if (downSince.get(a.key)?.unlinked) return;
+  downSince.set(a.key, { since: now, alerted: true, unlinked: true });
+  const text = `${a.app} (${a.label}) was unlinked from its phone, so agents no longer answer there. Open Settings → Channels → ${a.app} in the panel and scan the new QR code. Chats, agents and memory are kept.`;
+  activity('error', { summary: text });
+  sendOwnerAlert(`Duniya: ${text}`, { kind: a.channel }); // never throws: it records its own failure
+}
 
 /**
  * 069: an account of any channel (a WhatsApp number, the Telegram bot) that has not been connected for 15 minutes is
@@ -51,6 +59,7 @@ const NOT_DOWN = ['open', 'qr', 'logged_out', 'stopped'];
 async function channelHealth(channel, now) {
   const accounts = (await channel?.accounts?.().catch(() => null)) || []; // no answer: looked at again at the next tick
   for (const a of accounts) {
+    if (a.unlinked) { reportUnlinked(a, now); continue; }
     if (NOT_DOWN.includes(a.status)) { downSince.delete(a.key); continue; }
     const d = downSince.get(a.key) || { since: now, alerted: false };
     downSince.set(a.key, d);

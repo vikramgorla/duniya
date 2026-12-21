@@ -117,7 +117,21 @@ confirmation setup; its *Try it* section is the Ask box). It adds **Alerts**. Th
 
 ## Owner alerts and weekly summary
 
-**Agents → Owner assistant → Alerts**: enter your number.
+Alerts reach you two ways; use both. A WhatsApp message: **Agents → Owner assistant → Alerts**, enter your number. And a
+notification on your phone, which also arrives when WhatsApp is what is down.
+
+### Notifications on your phone
+
+**Settings → Owner assistant → Notifications → Turn on for this device**, then **Send a test**. On an iPhone, first add
+Duniya to the Home Screen (Share → *Add to Home Screen*) and open it from there. Works on every phone and computer where
+you sign in as owner; the panel must be on an https address.
+
+- You get what goes to the Alerts number, except the weekly summary, plus: a number that was **unlinked from its phone**
+  (at once, with what to do) and one that has not been connected for 15 minutes.
+- The text is encrypted for your device; Apple's or Google's delivery service cannot read it.
+- A device you no longer use: **Turn off** next to it. One whose browser forgot Duniya goes by itself.
+
+### What is sent
 
 - **Cap alerts** and model-provider alerts go there as they happen ([spending caps](spending.md)), and so does a
   scheduled backup that failed three times in a row ([backups](backups-and-updates.md#backups)).
@@ -126,7 +140,7 @@ confirmation setup; its *Try it* section is the Ask box). It adds **Alerts**. Th
   chats, pending confirmations, update available, backup failures, a server restart waiting more than 7 days to
   finish OS updates. **Run now** sends it at once, **Preview** shows it. It goes to linked owners and admins; with
   nobody linked, to the Alerts number.
-- Admin MCP: `preview_weekly_summary`; `run_schedule_now` (owner-assistant, weekly-summary); `update_agent` for the
+- Admin MCP: `list_notification_devices`, `send_test_notification`; `preview_weekly_summary`; `run_schedule_now` (owner-assistant, weekly-summary); `update_agent` for the
   alert number (`alerts: { to }`) and the schedule.
 
 > [!IMPORTANT]

@@ -121,7 +121,7 @@ export function createWhatsAppSession({ number = 'main', label = 'Main', authDir
       if (connection === 'open') {
         retries = 0;
         if (state.status === 'qr' || state.pairingCode) safe(() => noteLinked(number)); // 080: a newly linked number warms up for a week
-        setState({ status: 'open', qr: null, pairingCode: null, me: sock.user?.id || null, lastError: null });
+        setState({ status: 'open', unlinked: false, qr: null, pairingCode: null, me: sock.user?.id || null, lastError: null });
         namesDueAt = Date.now() + NAMES_FIRST_MS; // after the initial sync settles
         try { onPhoneActive({ reason: 'connected' }); } catch { /* best effort */ }
       }
@@ -132,7 +132,7 @@ export function createWhatsAppSession({ number = 'main', label = 'Main', authDir
         if (stopping) return;
         if (code === DisconnectReason.loggedOut) {
           rmSync(AUTH, { recursive: true, force: true });
-          setState({ status: 'logged_out', qr: null, me: null, lastError: 'Logged out — scan a new QR' });
+          setState({ status: 'logged_out', unlinked: true, qr: null, me: null, lastError: 'Unlinked from the phone: scan the new QR code' });
           setTimeout(connect, 2000);
           return;
         }
