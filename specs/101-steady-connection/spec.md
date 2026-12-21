@@ -12,8 +12,8 @@ pull request that nobody merged: the auto-merge workflow failed to start on ever
 - **FR-1** Baileys acknowledges the status stanza (7.2.4); no 50-minute cycle.
 - **FR-2** A connection that is back within a minute leaves no line in Activity; one that lasts is written once, and so is
   its return.
-- **FR-3** Dependabot's patch, minor and GitHub Actions updates merge by themselves after all required checks passed, also
-  when main moved meanwhile; a major library update waits for a person with one comment.
+- **FR-3** Dependabot's patch, minor and GitHub Actions updates merge by themselves after all required checks passed on an
+  up-to-date branch (one behind main is refreshed by Dependabot first); a major library update waits for a person with one comment.
 - **FR-4** The merge workflow uses only GitHub's own actions and runs only code from main.
 
 ## Success criteria

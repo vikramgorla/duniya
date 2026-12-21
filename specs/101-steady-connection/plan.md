@@ -2,8 +2,7 @@
 
 - `package.json`: baileys 7.2.4 (pinned), Anthropic SDK, development tools, minimatch advisory.
 - `src/channels/whatsapp/status-log.js` (new): when a connection state is worth a line; `session.js` calls it.
-- `.github/workflows/dependabot-merge.yml` + `scripts/dependabot-merge.mjs` replace `dependabot-auto-merge.yml`; `ci.yml`
-  and `codeql.yml` can be started by hand (for a branch the script updated).
+- `.github/workflows/dependabot-merge.yml` + `scripts/dependabot-merge.mjs` replace `dependabot-auto-merge.yml`.
 
 | Definition of Done | This change |
 |---|---|

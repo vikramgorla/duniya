@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch: # dependabot-merge.mjs: a branch it brought up to date is checked again
 
 permissions:
   contents: read
