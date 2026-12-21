@@ -32,6 +32,15 @@ test('a paused long search goes on; markdown links become plain; an answer with 
   assert.equal(t.sent.at(-1).text, 'See the timetable (https://cff.example/t) for Aigle.');
 });
 
+test('103 source marks leave the sentences: the pages go under the answer, once, without tracking; other links stay', async () => {
+  t.script.push(answer('Limits doubled in July. ([support.example](https://support.example/limits?utm_source=openai)) They reset weekly ([support.example](https://support.example/limits?utm_source=openai), [blog.example](https://www.blog.example/p?id=7&utm_source=openai)).'));
+  await ask('what are the limits now?');
+  assert.equal(t.sent.at(-1).text, 'Limits doubled in July. They reset weekly.\n\nhttps://support.example/limits\nhttps://www.blog.example/p?id=7');
+  t.script.push(answer('Look at [migros.ch](https://www.migros.ch) (or [the leaflet](https://www.migros.ch/a?utm_medium=x)).'));
+  await ask('where do I order?');
+  assert.equal(t.sent.at(-1).text, 'Look at https://www.migros.ch (or the leaflet (https://www.migros.ch/a)).');
+});
+
 test('per role: "web:-" for participants removes it; switching the module off removes it for everyone', async () => {
   const cfg = t.agents.getAgent('panduga').tools;
   await t.api(owner, 'PUT', '/api/agents/panduga', { tools: { ...cfg, participant: [...cfg.participant, 'web:-'] } });

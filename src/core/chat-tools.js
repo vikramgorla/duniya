@@ -87,7 +87,7 @@ export async function editOwnMessage(chat, row, text, by) {
   if (!w.open) throw fail(w.minutes ? `${channelLabel(chat)} allows editing only within ${w.minutes >= 120 ? `${Math.round(w.minutes / 60)} hours` : `${w.minutes} minutes`} of sending; send a correction instead` : `${channelLabel(chat)} cannot edit messages`, 409, { code: 'edit_window' });
   await need().editMessage(chat, row.msg_id, String(text));
   editStoredMessage(chat, row.msg_id, String(text), by);
-  forgetChanged(chat);
+  forgetChanged(chat, row.id);
 }
 /** 087: the agent is about to send what it just sent here: drop it (silence reason "already answered"). */
 function duplicate(ctx, chat, what) {

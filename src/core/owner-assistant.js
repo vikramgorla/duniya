@@ -15,6 +15,7 @@ import { db, peekPending, getChatMemory, logMessage, kvGet, kvSet, searchStored 
 import { buildContext } from './memory.js';
 import { weeklyText } from './weekly.js';
 import { sendOwnerAlert } from './owner-alerts.js';
+import { chatLinks } from './links.js';
 import { personInfo } from './contacts.js';
 import { chatLabels } from './chat-names.js';
 import { env, digits, clip, iso, fail } from './config.js';
@@ -599,6 +600,7 @@ function finalReply(t) {
   reply = reply || (t.held.length ? 'Here is what I prepared:' : 'I have no answer for that.');
   for (const l of t.links) if (!reply.includes(l)) reply += `\n\n${l}`;
   if (t.source === 'panel') return reply;
+  reply = chatLinks(reply);
   for (const h of t.held) reply += `\n\n*${h.preview}*\nReply *confirm ${h.code}* to apply, or *cancel ${h.code}* (valid 10 min).`;
   return reply;
 }

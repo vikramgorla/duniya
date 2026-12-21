@@ -516,12 +516,13 @@ export function createWhatsAppSession({ number = 'main', label = 'Main', authDir
     const quotedMsg = ctx?.quotedMessage ? normalizeMessageContent(ctx.quotedMessage) : null;
     const quoted = quotedMsg ? (textOf(quotedMsg) || describe(quotedMsg)).slice(0, 500) : '';
     const selfIds = [sock.user?.id, sock.user?.lid].filter(Boolean).map(jidNormalizedUser);
+    const people = (ctx?.mentionedJid || []).map(jidNormalizedUser);
     // own messages (history, the phone) keep what their media is for the panel (096), but agents never open them
     const mediaInfo = mediaInfoOf(c);
     const media = mediaInfo ? { mediaInfo, mediaRef: mediaRefOf(msg), ...(includeOwn ? {} : { fetchMedia: () => downloadRef(msg, mediaInfo.size) }) } : {};
     return {
       ...base, ...media, kind: 'text', text, quoted, media: !!shown, caption: shown ? said : '',
-      mentioned: (ctx?.mentionedJid || []).some((j) => selfIds.includes(jidNormalizedUser(j))),
+      mentioned: people.some((j) => selfIds.includes(j)), mentionsOthers: people.some((j) => !selfIds.includes(j)),
       replyToAgent: !!ctx?.participant && selfIds.includes(jidNormalizedUser(ctx.participant)),
     };
   }

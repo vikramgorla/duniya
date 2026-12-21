@@ -137,7 +137,7 @@ export function chatRoutes(route, { channel } = {}) {
   route('DELETE', '/api/chats/:chat/messages/:id', async ({ params, user }) => {
     const chat = decodeURIComponent(params.chat);
     if (!deleteStoredMessage(chat, Number(params.id))) throw Object.assign(new Error('Message not found'), { status: 404 });
-    forgetChanged(chat);
+    forgetChanged(chat, Number(params.id));
     activity('config', { chat, summary: `A stored message was deleted by ${user.username}` });
     return { ok: true };
   }, { role: 'admin' });

@@ -290,11 +290,16 @@ export const memoryTools = [
 
 // #178: a message was deleted (for everyone in WhatsApp, or by the owner in the panel); 087: or edited. The running
 // summary may still mention the old text, so it is rebuilt from what is stored now: one chat per upkeep tick, retried on the next tick if the model fails.
-const stale = new Set();
-export function forgetChanged(chat) { if (getChatMemory(chat)?.summary) stale.add(chat); }
+// 103: only when the message is part of the summary, and a little later, so several deletions in a row are one rebuild.
+const REBUILD_AFTER_MS = 3 * 60 * 1000;
+const stale = new Map(); // chat → when its summary is rebuilt
+export function forgetChanged(chat, messageId, now = Date.now()) {
+  const mem = getChatMemory(chat);
+  if (mem?.summary && messageId <= mem.upto_id && !stale.has(chat)) stale.set(chat, now + REBUILD_AFTER_MS);
+}
 /** Upkeep tick: rebuild one summary that may mention a deleted or edited message. */
-export async function rebuildStaleSummary(agentFor) {
-  const chat = stale.values().next().value;
+export async function rebuildStaleSummary(agentFor, now = Date.now()) {
+  const [chat] = [...stale].find(([, due]) => due <= now) || [];
   if (!chat) return false;
   stale.delete(chat);
   const all = messagesAfter(chat, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER).slice(-400);
@@ -302,6 +307,6 @@ export async function rebuildStaleSummary(agentFor) {
   const agent = agentFor(chat);
   const done = await summarize(chat, agent, { current: '(empty)', note: ' reason="rebuilt after a message was deleted or edited"',
     messages: all.map((m) => formatMessage(m, agentTz(agent))), upto: all.at(-1).id, what: `${all.length} messages (rebuilt after a deletion or an edit)` });
-  if (!done) stale.add(chat);
+  if (!done) stale.set(chat, now);
   return true;
 }

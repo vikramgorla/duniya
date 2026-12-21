@@ -6,6 +6,7 @@
 // A message that is only a candidate runs a normal turn with JUDGE_NOTE: the agent acts and replies when the message is
 // for it, answers [quiet] when not, [done] when the conversation moved on (that closes its follow-ups), and (100)
 // [ack] when the message answers it and needs no reply: the router reacts 👍 instead of writing.
+// A message that @mentions somebody else is for them, not a follow-up (103).
 // Follow-ups are bounded so a busy group cannot run up costs: closed after FOLLOW_MS without the agent speaking or after
 // MAX_JUDGED candidates. 100: they open on anything the agent posts (a scheduled roll call too) and are kept in the
 // ttl store, so a restart (a nightly update) keeps them.
@@ -25,6 +26,7 @@ export function shouldJudge(agent, msg, now = Date.now()) {
   const mode = agent.groupReplies || 'followups';
   if (mode === 'auto') return true;
   if (mode !== 'followups') return false;
+  if (msg.mentionsOthers) return false; // 103: "@Prasad 8:20?" asks Prasad; the agent still reads it as part of the chat
   const o = getTtl(KIND, msg.chat, now);
   if (!o || o.agent !== agent.id) return false;
   if (o.judged >= MAX_JUDGED) { deleteTtl(KIND, msg.chat); return false; }
