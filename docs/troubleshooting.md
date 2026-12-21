@@ -35,6 +35,10 @@ connected with a new QR code: scan it again (or **New QR code**). Chats, agents 
 asks WhatsApp for its current version at every connect (2.65.1) and keeps retrying, so it comes back by itself; update
 Duniya if it is older. "(401)" means the phone removed the link: scan a new QR code.
 
+**"Stream Errored (ack) (500)" about every 50 minutes**: a fault in the WhatsApp library, fixed in 2.65.2; update Duniya.
+Activity shows a dropped connection only when it lasts longer than a minute: shorter ones heal by themselves and
+WhatsApp delivers what waited.
+
 ## 4. The model key is "invalid" or answers stop
 
 - Copy the **whole** key again (no spaces); OpenRouter keys start with `sk-or-`, Claude with `sk-ant-`, OpenAI with

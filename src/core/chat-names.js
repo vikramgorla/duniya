@@ -10,7 +10,7 @@ import { personInfo } from './contacts.js';
 import { isGroup, personOfChat, testChatOf } from '../channels/index.js';
 
 const TENANT = 'default';
-export const UNNAMED_GROUP = 'Unnamed group';
+const UNNAMED_GROUP = 'Unnamed group';
 const TEST_LABEL = 'Panel test'; // the test console's chats (testChatId)
 const getSeen = db.prepare('SELECT name, phone FROM chats_seen WHERE tenant_id = ? AND chat = ?');
 // A group that is new to chats_seen stays out of seenChats() (last_at NULL): it only carries the name.

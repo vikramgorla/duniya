@@ -15,6 +15,7 @@ import { syncWhatsAppContacts, mapLid, unmappedLids } from '../../core/contacts.
 import { rememberGroupNames } from '../../core/chat-names.js';
 import { chatKey } from './ids.js';
 import { noteLinked } from '../../core/pace.js';
+import { createStatusLog } from './status-log.js';
 
 const logger = pino({ level: process.env.BAILEYS_LOG || 'warn' });
 // 057: address-book names live in the app-state collection "critical_unblock_low" (contactAction / lidContactAction).
@@ -28,8 +29,6 @@ const AUTH_DIR = resolve(DATA_DIR, 'whatsapp-auth');
 // default, and a question about a chat that does not exist may never be answered.
 const QUERY_TIMEOUT = 20 * 1000; // ms
 const VERSION_WAIT = 10 * 1000; // ms: the version lookup before each connect
-/** 066: a number's state in Activity, in plain words (the pill already says WhatsApp). */
-const STATUS_WORDS = { open: 'Connected', qr: 'Waiting for the QR scan', reconnecting: 'Reconnecting', starting: 'Starting', logged_out: 'Unlinked from the phone', closed: 'Disconnected' };
 // Media kinds whose words are a caption (the message is the media; its text is shown as "what it is").
 const CAPTIONED = ['imageMessage', 'videoMessage', 'documentMessage', 'documentWithCaptionMessage'];
 // Where a message keeps what it quotes, mentions and answers (its contextInfo), by kind.
@@ -78,13 +77,13 @@ export function createWhatsAppSession({ number = 'main', label = 'Main', authDir
   let removed = false;
   const groupCache = new Map();
 
+  const logStatus = createStatusLog(number === 'main' ? '' : ` · ${label}`);
   const setState = (patch) => {
     const before = state.status;
     state = { ...state, ...patch };
-    if (patch.status && patch.status !== before) {
-      state.since = Date.now();
-      activity('channel.status', { summary: `${STATUS_WORDS[patch.status] || patch.status.replace(/_/g, ' ')}${number === 'main' ? '' : ` · ${label}`}`, detail: { number, me: state.me, error: state.lastError } }); // 066: plain words
-    }
+    const changed = !!patch.status && patch.status !== before;
+    if (changed) state.since = Date.now();
+    if (patch.status) logStatus(patch.status, { number, me: state.me, error: state.lastError }, { changed });
     bus.emit('status'); // live panel (058): a new QR or pairing code shows without polling
   };
 

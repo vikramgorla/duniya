@@ -1,6 +1,6 @@
 {
   "name": "duniya",
-  "version": "2.65.1",
+  "version": "2.65.2",
   "private": true,
   "description": "Self-hosted AI agents for WhatsApp and Telegram groups and chats: any model, MCP tools, People, events and orders, admin panel.",
   "license": "MIT",
@@ -30,19 +30,19 @@
     "node": ">=22.13"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.24.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "baileys": "7.0.0-rc14",
+    "baileys": "7.2.4",
     "pino": "^10.4.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.7",
-    "eslint": "^10.16.0",
-    "globals": "^17.14.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "jscpd": "^5.4.3",
-    "knip": "^6.49.0",
+    "knip": "^6.57.0",
     "typescript": "^7.0.2"
   }
 }
