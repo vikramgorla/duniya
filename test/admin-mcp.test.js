@@ -394,3 +394,11 @@ test('061: an assistant token only opens /mcp; the mobile app client, its /api r
   assert.equal((await t.api(owner, 'GET', '/api/mobile')).status, 404);
   assert.ok((await t.api(owner, 'GET', '/api/assistants')).body.grants.every((g) => g.clientId !== 'duniya-mobile'));
 });
+
+test('list_whatsapp_numbers says since when a number is connected, and why it last was not', async () => {
+  const { TOOLS } = await import('../src/panel/admin-tools.js');
+  const status = { channel: { numbers: [{ id: 'main', label: 'Main', status: 'open', me: '41790000099', since: Date.UTC(2026, 0, 2, 3, 4), lastError: null }] } };
+  const [n] = await TOOLS.find((x) => x.name === 'list_whatsapp_numbers').run({}, { call: async () => status });
+  assert.equal(n.since, '2026-01-02T03:04:00.000Z');
+  assert.equal(n.lastError, '');
+});
