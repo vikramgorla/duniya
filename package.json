@@ -30,9 +30,9 @@
     "node": ">=22.13"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.24.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "baileys": "7.2.4",
+    "baileys": "7.3.0",
     "pino": "^10.4.0",
     "qrcode": "^1.5.4"
   },
